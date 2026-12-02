@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Polestar Plus
+## Notes: Personal tweaks and extra features for Polestar.
+## Author: ekoaw
+## Version: 0.1.0
+## Dependencies: Polestar
+## SavedVariables: PolestarPlusDB
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/ekoaw/polestar-plus
+
+Core.lua
+AutoHere.lua

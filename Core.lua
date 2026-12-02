@@ -1,0 +1,64 @@
+-- Polestar Plus: saved settings and the /pp command. Features register
+-- their own subcommands with PP.Command.
+
+local ADDON, PP = ...
+PolestarPlus = PP
+
+local DEFAULTS = {
+	autoHere = true,
+}
+
+local commands = {} -- name -> { fn, help }
+
+function PP.Get(key)
+	return PolestarPlusDB[key]
+end
+
+function PP.Set(key, value)
+	PolestarPlusDB[key] = value
+end
+
+function PP.Print(...)
+	print("|cff66ccffPolestar Plus|r:", ...)
+end
+
+function PP.Command(name, fn, help)
+	commands[name] = { fn = fn, help = help }
+end
+
+-- A row on Polestar's settings window, in the section `where` names:
+-- { page, tab, section }, titles as Polestar shows them (its own pages are
+-- matched by title, so pass them through Polestar.L).
+function PP.Options(where, control)
+	if not (Polestar and Polestar.RegisterOptions) then return end
+	local ok, err = Polestar.RegisterOptions({
+		page = where.page, tab = where.tab, section = where.section,
+		controls = { control },
+	})
+	if not ok then PP.Print(err) end
+end
+
+local loader = CreateFrame("Frame")
+loader:RegisterEvent("ADDON_LOADED")
+loader:SetScript("OnEvent", function(self, _, name)
+	if name ~= ADDON then return end
+	self:UnregisterEvent("ADDON_LOADED")
+	PolestarPlusDB = type(PolestarPlusDB) == "table" and PolestarPlusDB or {}
+	for k, v in pairs(DEFAULTS) do
+		if PolestarPlusDB[k] == nil then PolestarPlusDB[k] = v end
+	end
+	if PP.OnLoad then PP.OnLoad() end
+end)
+
+SLASH_POLESTARPLUS1 = "/pp"
+SLASH_POLESTARPLUS2 = "/polestarplus"
+SlashCmdList.POLESTARPLUS = function(msg)
+	local name, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
+	local cmd = commands[name:lower()]
+	if cmd then return cmd.fn(rest) end
+	PP.Print("commands:")
+	local names = {}
+	for n in pairs(commands) do names[#names + 1] = n end
+	table.sort(names)
+	for _, n in ipairs(names) do print(("  /pp %s - %s"):format(n, commands[n].help)) end
+end
