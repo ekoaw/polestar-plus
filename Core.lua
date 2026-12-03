@@ -33,13 +33,14 @@ function PP.Command(name, fn, help)
 	commands[name] = { fn = fn, help = help }
 end
 
--- A row on Polestar's settings window, in the section `where` names:
--- { page, tab, section }, titles as Polestar shows them (its own pages are
--- matched by title, so pass them through Polestar.L).
-function PP.Options(where, control)
+-- A row on Polestar's settings window: Polestar Plus's own page, last in the
+-- Guiding group (order 62: Setup starts at 63), a section per feature.
+function PP.Options(section, control)
 	if not (Polestar and Polestar.RegisterOptions) then return end
 	local ok, err = Polestar.RegisterOptions({
-		page = where.page, tab = where.tab, section = where.section,
+		page = "Polestar Plus", key = "polestarplus", icon = "bolt", order = 62, group = "guiding",
+		subtitle = "Personal tweaks and extra features on top of Polestar.",
+		section = section,
 		controls = { control },
 	})
 	if not ok then PP.Print(err) end

@@ -149,8 +149,7 @@ PP.OnLoad(function()
 	events:RegisterEvent("PLAYER_ENTERING_WORLD")
 	events:RegisterEvent("SUPER_TRACKING_CHANGED")
 	events:RegisterEvent("QUEST_LOG_UPDATE")
-	local L = Polestar.L
-	PP.Options({ page = L["Guide"], tab = L["While you play"], section = "Polestar Plus" }, {
+	PP.Options("Tracked quest", {
 		kind = "toggle", label = "Follow the quest you track",
 		help = "Track a quest (click it on the world map or in the quest tracker) and the arrow leads to its open objectives; it shows under Along the way. Untrack it and the arrow goes back to the guide. A quest ready to hand in goes back to the guide too.",
 		search = "track, tracked quest, super track, world map, click, follow, arrow, pin, polestar plus",

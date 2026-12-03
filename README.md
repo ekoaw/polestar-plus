@@ -40,11 +40,9 @@ To skip the line the arrow leads to, right-click it ("Not now"). The arrow
 goes back to the guide: the other lines showing at that moment aren't
 followed. Lines that appear after that are followed as usual.
 
-On by default. Switch it in Polestar's settings, next to Polestar's own
-"While you're here" settings (Guide > While you play > Dynamic Questing, as
-"Auto-follow suggestions (Polestar Plus)"), or with `/pp auto [on | off]`.
-
-![The Auto-follow toggle in Polestar's Dynamic Questing settings](docs/settings.png)
+On by default. Switch it in Polestar's settings (Polestar Plus > While
+you're here, "Auto-follow suggestions"), or with `/pp auto [on | off]`. It's
+greyed out while Polestar's Dynamic Questing is off.
 
 ### Follow the quest you track
 
@@ -63,8 +61,15 @@ hand in, it has nothing left to lead to, so the arrow goes back and
 auto-follow works again (the hand-in shows as a "While you're here" line near
 its NPC).
 
-On by default. Switch it in Polestar's settings (Guide > While you play >
-Polestar Plus, "Follow the quest you track"), or with `/pp track [on | off]`.
+On by default. Switch it in Polestar's settings (Polestar Plus > Tracked
+quest, "Follow the quest you track"), or with `/pp track [on | off]`.
+
+## Settings
+
+Polestar Plus has its own page in Polestar's settings window, last in the
+Guiding group, with a section per feature.
+
+![The Polestar Plus page in Polestar's settings, last under Guiding](docs/settings.png)
 
 ## Commands
 

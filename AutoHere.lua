@@ -104,12 +104,9 @@ PP.OnLoad(function()
 	end
 	Polestar.On("WHILE_HERE_CHANGED", schedule)
 	if Polestar.Engine then wrapDismiss(Polestar.Engine) end
-	-- Beside Polestar's own While you're here settings: Guide > While you play >
-	-- Dynamic Questing (Polestar_Options/UI/Options.lua, BUILTIN), greyed out
-	-- with them while Dynamic Questing is off.
-	local L = Polestar.L
-	PP.Options({ page = L["Guide"], tab = L["While you play"], section = L["Dynamic Questing"] }, {
-		kind = "toggle", label = "Auto-follow suggestions (Polestar Plus)",
+	-- Greyed out while Polestar's Dynamic Questing (While you're here) is off.
+	PP.Options("While you're here", {
+		kind = "toggle", label = "Auto-follow suggestions",
 		help = "When a quest line shows under While you're here (an objective or a hand-in), the arrow leads to it without a click. Pick-ups, flight masters, vendors and gathering are left alone.",
 		search = "while you're here, auto, follow, arrow, nearby, polestar plus",
 		disabled = function() return not Polestar.Get("behavior.whileHere") end,
