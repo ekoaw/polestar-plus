@@ -46,6 +46,26 @@ On by default. Switch it in Polestar's settings, next to Polestar's own
 
 ![The Auto-follow toggle in Polestar's Dynamic Questing settings](docs/settings.png)
 
+### Follow the quest you track
+
+Track a quest (click it on the world map or in the quest tracker) and the
+arrow leads to its open objectives. Polestar pins the quest, so it shows under
+"Along the way" while the guide window stays on your guide. When one objective
+is done, the arrow moves to the next.
+
+Untrack it and the pin goes, and the arrow goes back to where it was: the
+"While you're here" line it was following, or the guide. A quest you had
+pinned yourself stays pinned.
+
+This takes priority over auto-follow: while the tracked quest leads the arrow,
+"While you're here" lines don't take it. Once the tracked quest is ready to
+hand in, it has nothing left to lead to, so the arrow goes back and
+auto-follow works again (the hand-in shows as a "While you're here" line near
+its NPC).
+
+On by default. Switch it in Polestar's settings (Guide > While you play >
+Polestar Plus, "Follow the quest you track"), or with `/pp track [on | off]`.
+
 ## Commands
 
 `/pp` lists them.

@@ -6,9 +6,16 @@ PolestarPlus = PP
 
 local DEFAULTS = {
 	autoHere = true,
+	trackFollow = true,
 }
 
 local commands = {} -- name -> { fn, help }
+local loaders = {} -- fn(): each feature's setup, once the saved settings are read
+
+-- fn runs once polestar-plus's saved settings are loaded (Polestar loads first: Dependencies).
+function PP.OnLoad(fn)
+	loaders[#loaders + 1] = fn
+end
 
 function PP.Get(key)
 	return PolestarPlusDB[key]
@@ -47,7 +54,7 @@ loader:SetScript("OnEvent", function(self, _, name)
 	for k, v in pairs(DEFAULTS) do
 		if PolestarPlusDB[k] == nil then PolestarPlusDB[k] = v end
 	end
-	if PP.OnLoad then PP.OnLoad() end
+	for _, fn in ipairs(loaders) do fn() end
 end)
 
 SLASH_POLESTARPLUS1 = "/pp"

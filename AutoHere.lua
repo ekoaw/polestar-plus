@@ -17,6 +17,7 @@ local FOLLOW = { work = true, turnin = true }
 local AGAIN = 300
 
 local followed = nil -- view.appeared (Polestar's per-appearance serial) of the line we aimed
+local followedKey = nil -- that line's objective key (keyOf)
 local aimedAt = {} -- objective key -> GetTime() it last took the arrow
 local passed = {} -- appeared -> true: lines showing when the player skipped the followed one
 local pending = false
@@ -31,6 +32,8 @@ end
 local function check()
 	pending = false
 	if not PP.Get("autoHere") then return end
+	-- The tracked quest leads the arrow while it is followed (Track.lua).
+	if PP.Tracking and PP.Tracking() then return end
 	local E = Polestar.Engine
 	if not (E and E.GetWhileHereList and E.AimWhileHere) then return end
 	local list = E.GetWhileHereList()
@@ -39,7 +42,7 @@ local function check()
 	for _, v in ipairs(list) do
 		if v.appeared == followed then return end
 	end
-	followed = nil
+	followed, followedKey = nil, nil
 	local now = GetTime()
 	for i, v in ipairs(list) do
 		if FOLLOW[v.here] and v.appeared and not passed[v.appeared] then
@@ -48,7 +51,7 @@ local function check()
 			if not last or now - last >= AGAIN then
 				aimedAt[key] = now
 				if E.AimWhileHere(i) then
-					followed = v.appeared
+					followed, followedKey = v.appeared, key
 					return
 				end
 			end
@@ -70,7 +73,7 @@ local function wrapDismiss(E)
 			for _, o in ipairs(list) do
 				if o.appeared then passed[o.appeared] = true end
 			end
-			followed = nil
+			followed, followedKey = nil, nil
 		end
 		return dismiss(i, ...)
 	end
@@ -84,7 +87,17 @@ local function schedule()
 	C_Timer.After(0, check)
 end
 
-function PP.OnLoad()
+-- Track.lua hands the arrow back: follow what shows now.
+PP.AutoHereCheck = schedule
+
+-- Track.lua takes the arrow: the line we led to is no longer followed, and
+-- may lead again once the arrow comes back (its cooldown is lifted).
+function PP.AutoHereYield()
+	if followedKey then aimedAt[followedKey] = nil end
+	followed, followedKey = nil, nil
+end
+
+PP.OnLoad(function()
 	if not (Polestar and Polestar.On) then
 		PP.Print("Polestar not found: auto-follow is off.")
 		return
@@ -106,7 +119,7 @@ function PP.OnLoad()
 			if v then schedule() end
 		end,
 	})
-end
+end)
 
 PP.Command("auto", function(arg)
 	local on
