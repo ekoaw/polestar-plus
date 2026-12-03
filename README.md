@@ -47,19 +47,26 @@ greyed out while Polestar's Dynamic Questing is off.
 ### Follow the quest you track
 
 Track a quest (click it on the world map or in the quest tracker) and the
-arrow leads to its open objectives. Polestar pins the quest, so it shows under
-"Along the way" while the guide window stays on your guide. When one objective
-is done, the arrow moves to the next.
+arrow leads to it, whatever state it is in:
 
-Untrack it and the pin goes, and the arrow goes back to where it was: the
-"While you're here" line it was following, or the guide. A quest you had
-pinned yourself stays pinned.
+- **Open objectives:** Polestar pins the quest, so it shows under "Along the
+  way" while the guide window stays on your guide. When one objective is done,
+  the arrow moves to the next.
+- **Ready to hand in:** the arrow leads to the nearest NPC (or object) that
+  takes it, from Polestar's quest database. If your guide is already heading
+  to that hand-in, it just follows the guide.
+
+Untrack it and the pin and the point go, and the arrow goes back to where it
+was: the "While you're here" line it was following, or the guide. A quest you
+had pinned yourself stays pinned, and a `/way` point of your own is left
+alone.
 
 This takes priority over auto-follow: while the tracked quest leads the arrow,
-"While you're here" lines don't take it. Once the tracked quest is ready to
-hand in, it has nothing left to lead to, so the arrow goes back and
-auto-follow works again (the hand-in shows as a "While you're here" line near
-its NPC).
+"While you're here" lines don't take it.
+
+The hand-in's place comes from Polestar's quest database, which doesn't load
+during a fight. If it isn't loaded yet, the arrow points to the hand-in once
+the fight ends.
 
 On by default. Switch it in Polestar's settings (Polestar Plus > Tracked
 quest, "Follow the quest you track"), or with `/pp track [on | off]`.

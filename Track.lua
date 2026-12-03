@@ -2,16 +2,17 @@
 -- world map or the quest tracker: the game's super-tracked quest), the arrow
 -- leads to its open objectives, through Polestar's own quest pins (Engine.
 -- PinQuest: the quest shows under "Along the way", Engine.AimAlong leads the
--- arrow there). It comes before auto-follow (AutoHere.lua) while it leads.
--- Untracked, the pin goes and the arrow goes back: to the While you're here
--- line it left, or the guide. A quest ready to hand in has no open objective:
--- the arrow goes back the same way (While you're here offers the hand-in near
--- its NPC).
+-- arrow there). Once it is ready to hand in, the arrow leads to the nearest
+-- NPC or object that takes it (the Codex's quest ender, set as Polestar's
+-- point of another addon: Nav.SetTarget). It comes before auto-follow
+-- (AutoHere.lua) while it leads. Untracked, the pin and the point go and the
+-- arrow goes back: to the While you're here line it left, or the guide.
 
 local _, PP = ...
 
 local tracking = nil -- the quest followed now
-local leading = false -- the arrow leads to it (an open objective found)
+local leading = false -- the arrow leads to it (an open objective or its hand-in)
+local point = nil -- the hand-in point this addon set (Nav.SetTarget's target)
 local REAIM_DELAY = 0.2 -- seconds: a burst of quest-log events makes one re-aim
 
 -- Pins this addon made, saved so a /reload or a crash never leaves one behind.
@@ -38,7 +39,50 @@ end
 -- (ready to hand in) or is untracked.
 function PP.Tracking() return leading and tracking or nil end
 
+-- Drop the hand-in point, unless something else replaced it since (a /way of
+-- the player's, another addon's point).
+local function dropPoint()
+	local N = Polestar.Nav
+	if point and N and N.GetTarget and N.GetTarget() == point and N.ReleaseTarget then N.ReleaseTarget() end
+	point = nil
+end
+
+-- Lead the arrow to the nearest NPC or object that takes the followed quest
+-- (ready to hand in). False when its place is not known yet: the Codex does
+-- not load in a fight (Data.Pack), so it is tried again after it.
+local function handin(E)
+	local wp = E.GetWaypoint()
+	-- The guide leads to this very hand-in already.
+	if wp and wp.quest == tracking and wp.kind == "turnin" then
+		dropPoint()
+		return true
+	end
+	local N, C, Lk = Polestar.Nav, Polestar.Codex, Polestar.Lookup
+	if not (N and N.SetTarget and N.GetTarget and C and C.Quest and Lk and Lk.QuestEnd) then return false end
+	if point and N.GetTarget() == point then return true end
+	local rec = C.Quest(tracking)
+	local e = rec and Lk.QuestEnd(rec["end"], Polestar.PlayerPoint(), nil, true)
+	local s = e and e.spawn
+	if not (s and s.map and s.x and s.y) then return false end
+	local K = Polestar.Compat
+	local title = (K.GetQuestTitle and K.GetQuestTitle(tracking)) or rec.title or ("#" .. tracking)
+	local label = e.name and ("Hand in %s to %s"):format(title, e.name) or ("Hand in %s"):format(title)
+	point = N.SetTarget(s.map, s.x, s.y, label, s.f == "e" and "e" or nil, nil, s.z) or nil
+	-- Its quest, so Polestar's waypoint bridge (nav.blizzardWaypoint, with
+	-- Waypoint UI) tracks that quest, as it does for a guide's hand-in, in
+	-- place of a map pin that would read as the quest untracked.
+	if point then point.quest = tracking end
+	return point ~= nil
+end
+
+local function ready(q)
+	local K = Polestar.Compat
+	return K and K.IsQuestReadyForTurnIn and K.IsQuestReadyForTurnIn(q)
+end
+
 local function find(E)
+	if ready(tracking) then return handin(E) end
+	dropPoint()
 	local wp = E.GetWaypoint()
 	if wp and wp.quest == tracking then return true end
 	for _, entry in ipairs(E.GetAlong()) do
@@ -66,6 +110,7 @@ local function release()
 	local q = tracking
 	if not q then return end
 	tracking, leading = nil, false
+	dropPoint()
 	local E = engine()
 	-- Only a pin this addon made: one the player made themselves stays.
 	if E and ours()[q] then
@@ -135,7 +180,9 @@ events:SetScript("OnEvent", function(_, event)
 		end)
 	elseif event == "SUPER_TRACKING_CHANGED" then
 		sync()
-	else -- QUEST_LOG_UPDATE: an objective done hands the arrow back to the guide
+	else
+		-- QUEST_LOG_UPDATE: an objective done hands the arrow back to the guide;
+		-- PLAYER_REGEN_ENABLED: the Codex may load now, for a hand-in's place.
 		later()
 	end
 end)
@@ -149,9 +196,13 @@ PP.OnLoad(function()
 	events:RegisterEvent("PLAYER_ENTERING_WORLD")
 	events:RegisterEvent("SUPER_TRACKING_CHANGED")
 	events:RegisterEvent("QUEST_LOG_UPDATE")
+	events:RegisterEvent("PLAYER_REGEN_ENABLED")
+	-- A new step or guide drops the hand-in point (Nav's stepMoved): set it again.
+	Polestar.On("STEP_CHANGED", later)
+	Polestar.On("GUIDE_CHANGED", later)
 	PP.Options("Tracked quest", {
 		kind = "toggle", label = "Follow the quest you track",
-		help = "Track a quest (click it on the world map or in the quest tracker) and the arrow leads to its open objectives; it shows under Along the way. Untrack it and the arrow goes back to the guide. A quest ready to hand in goes back to the guide too.",
+		help = "Track a quest (click it on the world map or in the quest tracker) and the arrow leads to its open objectives (it shows under Along the way), then to its hand-in once it is ready. Untrack it and the arrow goes back to the guide.",
 		search = "track, tracked quest, super track, world map, click, follow, arrow, pin, polestar plus",
 		get = function() return PP.Get("trackFollow") end,
 		set = function(v)
