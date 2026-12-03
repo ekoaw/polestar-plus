@@ -29,6 +29,12 @@ function PP.Print(...)
 	print("|cff66ccffPolestar Plus|r:", ...)
 end
 
+-- /pp debug: what the features see and do, in chat, for this session.
+local debugOn = false
+function PP.Debug(fmt, ...)
+	if debugOn then print(("|cff999999PP %.1f|r " .. fmt):format(GetTime(), ...)) end
+end
+
 function PP.Command(name, fn, help)
 	commands[name] = { fn = fn, help = help }
 end
@@ -57,6 +63,11 @@ loader:SetScript("OnEvent", function(self, _, name)
 	end
 	for _, fn in ipairs(loaders) do fn() end
 end)
+
+PP.Command("debug", function()
+	debugOn = not debugOn
+	PP.Print("debug output:", debugOn and "on (this session)" or "off")
+end, "print what Polestar Plus sees and does, for this session")
 
 SLASH_POLESTARPLUS1 = "/pp"
 SLASH_POLESTARPLUS2 = "/polestarplus"

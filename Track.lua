@@ -27,6 +27,7 @@ local function trackedQuest()
 	local ST = C_SuperTrack
 	local q = ST and ST.GetSuperTrackedQuestID and ST.GetSuperTrackedQuestID()
 	if q and q > 0 then return q end
+	return nil
 end
 
 local function onQuest(q)
@@ -67,12 +68,19 @@ local function handin(E)
 	local K = Polestar.Compat
 	local title = (K.GetQuestTitle and K.GetQuestTitle(tracking)) or rec.title or ("#" .. tracking)
 	local label = e.name and ("Hand in %s to %s"):format(title, e.name) or ("Hand in %s"):format(title)
+	PP.Debug("track %s: hand-in point at %s %.1f,%.1f (%s)", tostring(tracking), tostring(s.map), s.x, s.y, tostring(e.name))
 	point = N.SetTarget(s.map, s.x, s.y, label, s.f == "e" and "e" or nil, nil, s.z) or nil
 	-- Its quest, so Polestar's waypoint bridge (nav.blizzardWaypoint, with
 	-- Waypoint UI) tracks that quest, as it does for a guide's hand-in, in
 	-- place of a map pin that would read as the quest untracked.
 	if point then point.quest = tracking end
 	return point ~= nil
+end
+
+local function arrowLabel()
+	local N = Polestar.Nav
+	local t = N and N.GetTarget and N.GetTarget()
+	return t and tostring(t.label) or "none"
 end
 
 local function ready(q)
@@ -102,6 +110,7 @@ local function aim()
 	if not (E and tracking) then return end
 	local was = leading
 	leading = find(E)
+	if leading ~= was then PP.Debug("track %s: leading %s -> %s, arrow: %s", tostring(tracking), tostring(was), tostring(leading), arrowLabel()) end
 	if leading and not was and PP.AutoHereYield then PP.AutoHereYield() end
 	if was and not leading and PP.AutoHereCheck then PP.AutoHereCheck() end
 end
@@ -109,6 +118,7 @@ end
 local function release()
 	local q = tracking
 	if not q then return end
+	PP.Debug("track %s: released", tostring(q))
 	tracking, leading = nil, false
 	dropPoint()
 	local E = engine()
@@ -122,7 +132,11 @@ end
 
 local function follow(q)
 	local E = engine()
-	if not (E and onQuest(q)) then return end
+	if not (E and onQuest(q)) then
+		PP.Debug("track %s: not followed (not in the log)", tostring(q))
+		return
+	end
+	PP.Debug("track %s: followed", tostring(q))
 	tracking = q
 	if not E.IsPinned(q) then
 		ours()[q] = true
@@ -179,6 +193,11 @@ events:SetScript("OnEvent", function(_, event)
 			sync()
 		end)
 	elseif event == "SUPER_TRACKING_CHANGED" then
+		local ST = C_SuperTrack
+		PP.Debug("SUPER_TRACKING_CHANGED: quest %s (was following %s), anything tracked: %s, user waypoint: %s",
+			tostring(trackedQuest()), tostring(tracking),
+			tostring(ST and ST.IsSuperTrackingAnything and ST.IsSuperTrackingAnything()),
+			tostring(ST and ST.IsSuperTrackingUserWaypoint and ST.IsSuperTrackingUserWaypoint()))
 		sync()
 	else
 		-- QUEST_LOG_UPDATE: an objective done hands the arrow back to the guide;
@@ -198,8 +217,14 @@ PP.OnLoad(function()
 	events:RegisterEvent("QUEST_LOG_UPDATE")
 	events:RegisterEvent("PLAYER_REGEN_ENABLED")
 	-- A new step or guide drops the hand-in point (Nav's stepMoved): set it again.
-	Polestar.On("STEP_CHANGED", later)
-	Polestar.On("GUIDE_CHANGED", later)
+	Polestar.On("STEP_CHANGED", function()
+		PP.Debug("STEP_CHANGED (following %s), arrow: %s", tostring(tracking), arrowLabel())
+		later()
+	end)
+	Polestar.On("GUIDE_CHANGED", function()
+		PP.Debug("GUIDE_CHANGED (following %s)", tostring(tracking))
+		later()
+	end)
 	PP.Options("Tracked quest", {
 		kind = "toggle", label = "Follow the quest you track",
 		help = "Track a quest (click it on the world map or in the quest tracker) and the arrow leads to its open objectives (it shows under Along the way), then to its hand-in once it is ready. Untrack it and the arrow goes back to the guide.",
