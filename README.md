@@ -26,9 +26,9 @@ When Polestar's "While you're here" list shows a new quest line, the arrow
 leads to it as if you had clicked it. When the line goes (done, out of reach,
 or dismissed with right-click), the arrow goes back to the guide.
 
-It follows quest objectives (kill, collect, use, click) and hand-ins, including
-quests you picked up yourself that the guide doesn't use. It never follows
-pick-ups, flight masters, vendors or gathering spots.
+It follows pick-ups, quest objectives (kill, collect, use, click) and
+hand-ins, including quests you picked up yourself that the guide doesn't use.
+It never follows flight masters, vendors or gathering spots.
 
 The arrow doesn't sway between lines. While it leads to one line, new or
 nearer lines don't take it over. It moves on only when that line goes. The

@@ -1,5 +1,5 @@
 -- Auto-follow "While you're here": when Polestar shows a new quest line
--- (a quest objective or a hand-in), lead the arrow to it as if the player
+-- (a pick-up, a quest objective or a hand-in), lead the arrow to it as if the player
 -- had clicked it. Polestar gives the arrow back to the guide once the line
 -- goes (done, out of reach, or dismissed).
 
@@ -7,8 +7,9 @@ local _, PP = ...
 
 -- Line kinds to follow (Polestar Engine Own.hereViewOf: view.here). "work"
 -- is a quest objective (kill, collect, use, click), guide or off-route;
--- "turnin" a hand-in. Pick-ups, flight masters, vendors and gathering are not.
-local FOLLOW = { work = true, turnin = true }
+-- "turnin" a hand-in, "take" a pick-up. Flight masters, vendors and gathering
+-- are not.
+local FOLLOW = { take = true, work = true, turnin = true }
 
 -- Seconds before the same objective may take the arrow again. A line that
 -- leaves and comes back (out of reach for a while, then in reach again) gets
@@ -26,6 +27,7 @@ local pending = false
 -- whichever step's copy or appearance shows it.
 local function keyOf(v)
 	if v.here == "turnin" then return "t" .. tostring(v.quest) end
+	if v.here == "take" then return "p" .. tostring(v.quest) end
 	return tostring(v.quest) .. ":" .. tostring(v.oi or v.item or v.npc or v.index)
 end
 
@@ -107,7 +109,7 @@ PP.OnLoad(function()
 	-- Greyed out while Polestar's Dynamic Questing (While you're here) is off.
 	PP.Options("While you're here", {
 		kind = "toggle", label = "Auto-follow suggestions",
-		help = "When a quest line shows under While you're here (an objective or a hand-in), the arrow leads to it without a click. Pick-ups, flight masters, vendors and gathering are left alone.",
+		help = "When a quest line shows under While you're here (a pick-up, an objective or a hand-in), the arrow leads to it without a click. Flight masters, vendors and gathering are left alone.",
 		search = "while you're here, auto, follow, arrow, nearby, polestar plus",
 		disabled = function() return not Polestar.Get("behavior.whileHere") end,
 		get = function() return PP.Get("autoHere") end,
